@@ -17,6 +17,7 @@ PDF/Excel reporting, and secure SQLite storage.
 
 ## How to Run
 1. Clone the repository
-2. Install dependencies
-    -r requirements.txt
+2. Install dependencies -r requirements.txt
 3. Run the app
+
+# if any changes please pull the request 

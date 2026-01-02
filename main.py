@@ -8,15 +8,16 @@ from openpyxl import Workbook
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from cryptography.fernet import Fernet
+from dotenv import load_dotenv
 
 app = Flask(__name__)
-app.secret_key = "SECRET_KEY" 
+app.secret_key = os.getenv("SECRET_KEY")
 DB = "database.db"
 
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 587
-SMTP_USER = "janvivaru34@gmail.com" # from which you want to send the email
-SMTP_PASS = "qbmnjmbjpzkujsdv" 
+SMTP_USER = os.getenv("EMAIL_ADDRESS")
+SMTP_PASS = os.getenv("EMAIL_PASSWORD") 
 SENDER_EMAIL = SMTP_USER
 
 LOCK_DURATION = 15 * 60  #15 Minutes
@@ -98,13 +99,6 @@ def init_db():
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     category TEXT UNIQUE NOT NULL
                 ) """)
-    conn.commit()
-
-    c.execute("INSERT OR IGNORE INTO users (username,password,email,fake_mode, role) VALUES (?,?,?,?,?)",
-              ("Janvi", "Janviv@4", "janvivaru44@gmail.com", 0, "admin"))
-    c.execute("INSERT OR IGNORE INTO users (username,password,email,phone,fake_mode) VALUES (?,?,?,?,?)",
-              ("fake_user", "fakepass", "fake@example.com", "8888888888", 1))
-    # c.execute("DELETE FROM users WHERE username=?", ("Raj",))
     conn.commit()
     conn.close()
 
