@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block body %}
+
+<h4 class="mb-3">✏️ Edit Party</h4>
+
+<form method="post">
+  <label class="mt-2">Party Name</label>
+  <input type="text" name="name" value="{{ party.name }}" class="form-control" required>
+
+  <label class="mt-2">Transaction ID</label>
+  <input type="text" name="transaction_id" value="{{ party.transaction_id }}" class="form-control">
+
+  <label class="mt-2">Date</label>
+  <input type="date" name="date" value="{{ party.date }}" class="form-control">
+
+  <button class="btn btn-success mt-3">Update</button>
+</form>
+<a href="{{ url_for('add_party') }}" class="btn btn-secondary mt-3">Cancel</a>
+
+{% endblock %}

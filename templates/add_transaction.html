@@ -1,0 +1,70 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+
+<div class="container mt-4">
+  <h3 class="text-primary text-center mb-3">💰 Add Party Transaction</h3>
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-sm-8">
+      <form method="post" class="card p-3 shadow-sm">
+          {% if trans_number %}
+          <div class="alert alert-info mt-3">
+            Transaction ID: <strong>{{ trans_number }}</strong>
+          </div>
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label">Party</label>
+              <select name="pid" id="partySelect" class="form-select" required>
+                <option value="">-- Select Party --</option>
+                {% for p in parties %}
+                <option value="{{ p.pid }}" data-name="{{ p.name }}">{{ p.name }} ({{ p.pid }})</option>
+                {% endfor %}
+              </select>
+              <input type="hidden" name="name" id="partyName">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Amount Received (₹)</label>
+            <input type="number" name="amount" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Brokerage (%)</label>
+            <select name="brokerage" class="form-control" required>
+              {% for b in [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9] %}
+                <option value="{{ b }}">{{ b }} %</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Interest (%) per month</label>
+            <input type="number" name="interest" class="form-control" step="0.01" min="0.50" max="2.00" placeholder="e.g 1.00" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Duration (Months)</label>
+            <input type="number" name="duration" min="1" max="36" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Time</label>
+            <input type="time" name="time" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <input type="description" name="description" class="form-control" value="AUTO">
+          </div>
+          <button class="btn btn-success mt-2">Create Transaction</button>
+          <a href="{{ url_for('add_party') }}" class="btn btn-link">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+<script>
+document.getElementById("partySelect").addEventListener("change", function () {
+  const selected = this.options[this.selectedIndex];
+  document.getElementById("partyName").value = selected.dataset.name || "";
+});
+</script>

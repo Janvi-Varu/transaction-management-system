@@ -1,0 +1,392 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+
+<div class="container mt-4">
+  <h2 class="mb-4">📊 Financial Dashboard</h2>
+  {% if session.get('role') == 'admin' %}
+  <div class="row g-3">
+    <div class="col-md-3">
+      <div class="card shadow-sm text-center border border-warning">
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('make_admin_action') }}">
+            <select name="username" class="form-control mb-2" required>
+              <option value="">-- Select User --</option>
+              {% for u in users_for_admin %}
+              <option value="{{ u.username }}">{{ u.username }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-danger w-100">Make Admin</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  <div class="row g-3">
+  <div class="col-md-3">
+    <a href="{{ url_for('add_party') }}" class="text-decoration-none text-dark">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <h6>Total Parties</h6>
+          <h3>{{ total_parties }}</h3>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3">
+    {% if active_accounts > 0 %}
+    <a href="{{ url_for('transactions_list') }}?status=Active&msg=active" class="text-decoration-none text-dark">
+    {% endif %}
+      <div class="card shadow-sm text-center {% if active_accounts == 0 %}opacity-50{% endif %}">
+        <div class="card-body">
+          <h6>Active Accounts</h6>
+          <h3 class="text-success">{{ active_accounts }}</h3>
+        </div>
+      </div>
+    {% if active_accounts > 0 %}
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="col-md-3">
+    {% if inactive_accounts > 0 %}
+    <a href="{{ url_for('transactions_list') }}?status=Inactive&msg=inactive" class="text-decoration-none text-dark">
+    {% endif %}
+    <div class="card shadow-sm text-center {% if inactive_accounts == 0 %}opacity-50{% endif %}">
+      <div class="card-body">
+        <h6>Inactive Accounts</h6>
+        <h3 class="text-danger">{{ inactive_accounts }}</h3>
+      </div>
+    </div>
+    {% if inactive_accounts > 0 %}
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="col-md-3">
+    {% if today_new > 0 %}
+    <a href="{{ url_for('transactions_list') }}?filter=today_new&msg=today_new" class="text-decoration-none text-dark">
+    {% endif %}
+    <div class="card shadow-sm text-center {% if today_new == 0 %}opacity-50{% endif %}">
+      <div class="card-body">
+        <h6>Today New Accounts</h6>
+        <h3>{{ today_new }}</h3>
+      </div>
+    </div>
+    {% if today_new > 0 %}
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="col-md-3">
+    {% if today_renew > 0 %}
+    <a href="{{ url_for('transactions_list') }}?filter=today_renew&msg=today_renew" class="text-decoration-none text-dark">
+    {% endif %}
+    <div class="card shadow-sm text-center {% if today_renew == 0 %}opacity-50{% endif %}">
+      <div class="card-body">
+        <h6>Today Renew Accounts</h6>
+        <h3>{{ today_renew }}</h3>
+      </div>
+    </div>
+    {% if today_renew > 0 %}
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="col-md-3">
+    {% if today_return > 0 %}
+    <a href="{{ url_for('transactions_list') }}?filter=today_closed&msg=today_return" class="text-decoration-none text-dark">
+    {% endif %}
+    <div class="card shadow-sm text-center {% if today_return == 0 %}opacity-50{% endif %}">
+      <div class="card-body">
+        <h6>Today Return Accounts</h6>
+        <h3>{{ today_return }}</h3>
+      </div>
+    </div>
+    {% if today_return > 0 %}
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="col-md-3">
+    {% if today_transactions > 0 %}
+    <a href="{{ url_for('expense_dashboard') }}?msg=today_txn" class="text-decoration-none text-dark">
+    {% endif %}
+    <div class="card shadow-sm text-center {% if today_transactions == 0 %}opacity-50{% endif %}">
+      <div class="card-body">
+        <h6>Today's Transactions</h6>
+        <h3 class="text-primary">{{ today_transactions }}</h3>
+      </div>
+    </div>
+    {% if today_transactions > 0 %}
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="col-md-3">
+    {% if today_cash != 0 %}
+    <a href="{{ url_for('expense_dashboard') }}?msg=today_cash" class="text-decoration-none text-dark">
+    {% endif %}
+    <div class="card shadow-sm text-center {% if today_cash == 0 %}opacity-50{% endif %}">
+      <div class="card-body">
+        <h6>Today's Cash</h6>
+        <h3 class="text-success">₹{{ today_cash }}</h3>
+      </div>
+    </div>
+    {% if today_cash != 0 %}
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="col-md-3">
+    {% if total_cash != 0 %}
+    <a href="{{ url_for('expense_dashboard') }}?msg=total_cash" class="text-decoration-none text-dark">
+    {% endif %}
+    <div class="card shadow-sm text-center {% if total_cash == 0 %}opacity-50{% endif %}">
+      <div class="card-body">
+        <h6>Total Cash</h6>
+        <h3 class="text-dark">₹{{ total_cash }}</h3>
+      </div>
+    </div>
+    {% if total_cash != 0 %}
+    </a>
+    {% endif %}
+  </div>
+
+  {% if session.get('role') == 'admin' %}
+  <div class="row mt-4">
+
+  <h4 class="mt-4 mb-3">⚙ Admin & Reports</h4>
+
+  <div class="col-md-3">
+    <a href="{{ url_for('config_income') }}" class="text-decoration-none text-dark">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <strong>Income Config</strong>
+          <p>Manage income categories</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3">
+    <a href="{{ url_for('config_expense') }}" class="text-decoration-none text-dark">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <strong>Expense Config</strong>
+          <p>Manage expense categories</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3">
+    <a href="{{ url_for('daily_report') }}" class="text-decoration-none text-dark">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <strong>Daily Report</strong>
+          <p>Day-wise cash summary</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3">
+    <a href="{{ url_for('rojmel_report') }}" class="text-decoration-none text-dark">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <strong>Rojmel Report</strong>
+          <p>Ledger style report</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3 mt-3">
+    <a href="{{ url_for('rojmel_pdf') }}" class="text-decoration-none text-dark">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <strong>Rojmel PDF</strong>
+          <p>Download report PDF</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3 mt-3">
+    <a href="{{ url_for('backup') }}" class="text-decoration-none text-dark">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <strong>Backup</strong>
+          <p>Database backup</p>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endif %}
+
+
+  <div class="row mt-5">
+    <div class="col-md-6">
+      <h5>📅 Daily Cash Flow</h5>
+      <canvas id="dailyChart" 
+              data-labels='{{ daily_labels | tojson }}'
+              data-values='{{ daily_values | tojson }}'>
+      </canvas>
+    </div>
+
+    <div class="col-md-6">
+      <h5>📆 Monthly Cash Flow</h5>
+      <canvas id="monthlyChart"
+              data-labels='{{ monthly_labels | tojson }}'
+              data-values='{{ monthly_values | tojson }}'>
+      </canvas>
+    </div>
+  </div>
+</div>
+
+<h4 class="mt-5">📈 Today's Cash Overview</h4>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<canvas id="cashChart" 
+        height="100"
+        data-credit = "{{today_cash if today_cash > 0 else 0}}"
+        data-debit  = "{{-today_cash if today_cash < 0 else 0}}">
+</canvas>
+
+<script>
+
+  const canvas = document.getElementById('cashChart');
+
+  const credit = Number(canvas.dataset.credit);
+  const debit = Number(canvas.dataset.debit);
+
+  const ctx = canvas.getContext('2d');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Credit', 'Debit'],
+      datasets: [{
+        label: 'Today Amount',
+        data: [credit, debit],
+        backgroundColor: ['green', 'red']
+      }]
+    }
+  });
+</script>
+
+<script>
+const dailyCanvas = document.getElementById('dailyChart');
+if (dailyCanvas) {
+  const dailyLabels = JSON.parse(dailyCanvas.dataset.labels);
+  const dailyValues = JSON.parse(dailyCanvas.dataset.values);
+
+  new Chart(dailyCanvas, {
+    type: 'line',
+    data: {
+      labels: dailyLabels,
+      datasets: [{
+        label: 'Daily Cash',
+        data: dailyValues,
+        borderWidth: 2,
+        fill: false
+      }]
+    }
+  });
+}
+
+const monthlyCanvas = document.getElementById('monthlyChart');
+if (monthlyCanvas) {
+  const monthlyLabels = JSON.parse(monthlyCanvas.dataset.labels);
+  const monthlyValues = JSON.parse(monthlyCanvas.dataset.values);
+
+  new Chart(monthlyCanvas, {
+    type: 'bar',
+    data: {
+      labels: monthlyLabels,
+      datasets: [{
+        label: 'Monthly Cash',
+        data: monthlyValues,
+        borderWidth: 1
+      }]
+    }
+  });
+}
+</script>
+
+
+<h4 class="mt-4">⏰ Upcoming Renewals</h4>
+
+{% if reminders %}
+<table class="table table-bordered table-hover">
+  <thead class="table-warning">
+    <tr>
+      <th>PID</th>
+      <th>Name</th>
+      <th>Start Date</th>
+      <th>Due Date</th>
+      <th>Duration</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in reminders %}
+    <tr>
+      <td>{{ r.pid }}</td>
+      <td>{{ r.name }} → Due soon</td>
+      <td>{{ r.start_date }}</td>
+      <td>{{ r.due_date }}</td>
+      <td>{{ r.duration }} months</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="alert alert-success">
+  No upcoming renewals 🎉
+</div>
+{% endif %}
+
+<a href="{{ url_for('transactions_list') }}" class="btn btn-outline-primary mb-3">🔍 Search / Filter Transactions</a>
+
+  <h4 class="mt-5">Recent Transactions</h4>
+  <table class="table table-bordered table-hover mt-2">
+    <thead class="table-dark">
+      <tr>
+        <th>PID</th>
+        <th>Name</th>
+        <th>Transaction No</th>
+        <th>Amount</th>
+        <th>Brokerage</th>
+        <th>Interest</th>
+        <th>Duration</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Start Date</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+      <tr>
+        <td>{{ t.pid }}</td>
+        <td>{{ t.name }}</td>
+        <td>{{ t.trans_number }}</td>
+        <td>{{ t.amount }}</td>
+        <td>{{ t.brokerage }}</td>
+        <td>{{ t.interest }}</td>
+        <td>{{ t.duration }}</td>
+        <td>{{ t.calculation }}</td>
+        <td>{{ t.status }}</td>
+        <td>{{ t.start_date }}</td>
+        <td>
+          <a href="{{ url_for('view_transaction', id=t.id) }}" class="btn btn-sm btn-primary">View & Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

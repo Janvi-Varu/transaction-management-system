@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% block body %}
+
+<div id="receipt" class="border p-3 mb-4">
+  <h3 class="text-center">Loan Receipt</h3>
+  <hr>
+  <p><strong>Party:</strong> {{ t.name }}</p>
+  <p><strong>Transaction ID:</strong> {{ t.trans_number }}</p>
+  <p><strong>Amount:</strong> ₹{{ t.amount }}</p>
+  <p><strong>Interest:</strong> ₹{{ t.interest }}</p>
+  <p><strong>Brokerage:</strong> ₹{{ t.brokerage }}</p>
+  <p><strong>Start Date:</strong> {{ t.start_date }}</p>
+</div>
+
+<div class="no-print">
+<h4>Edit Transaction</h4>
+
+<form method="get" action="{{ url_for('renew_transaction', id=t.id) }}">
+  <label>Interest</label>
+  <input name="interest" value="{{ t.interest }}" class="form-control">
+
+  <label>Brokerage</label>
+  <input name="brokerage" value="{{ t.brokerage }}" class="form-control">
+
+  <button class="btn btn-success mt-2">Renew</button>
+</form>
+<br><button type="button" onclick="window.print()" class="btn btn-outline-secondary text-dark">🧾 Print Receipt</button><br>
+<a href="{{ url_for('dashboard') }}" class="btn btn-secondary mt-2">Back</a>
+
+{% if history %}
+<h5 class="mt-4">Renewal History</h5>
+<table class="table table-sm table-bordered">
+  <tr>
+    <th>Date</th>
+    <th>Paid Amount</th>
+  </tr>
+  {% for h in history %}
+  <tr>
+    <td>{{ h.renew_date }}</td>
+    <td>₹{{ h.paid_amount }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+</div>
+
+<style>
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #receipt, #receipt * {
+    visibility: visible;
+  }
+
+  #receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}
+</style>
+
+{% endblock %}

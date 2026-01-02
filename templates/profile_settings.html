@@ -1,0 +1,63 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card text-center border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="position-relative d-inline-block mb-3">
+                    <img src="https://ui-avatars.com/api/?name={{ session['username'] }}&background=6366f1&color=fff&size=128" 
+                         class="rounded-circle shadow-sm" width="120">
+                    <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-4 border-white" style="padding: 8px;"> </span>
+                </div>
+                <h4 class="fw-bold mb-1">{{ session['username'] }}</h4>
+                <p class="text-muted small mb-3">{{ session['role'].upper() }} ACCOUNT</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h5 class="fw-bold m-0"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Profile Details</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('update_profile') }}" method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted fw-bold">Full Name</label>
+                            <input type="text" class="form-control" name="fullname" placeholder="e.g. John Doe" value="{{ user_details['fullname'] if user_details and user_details['fullname'] else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted fw-bold">Username (Login ID)</label>
+                            <input type="text" class="form-control" name="new_username" value="{{ session['username'] }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted fw-bold">Email Address</label>
+                            <input type="email" class="form-control bg-light" value="{{ user_details['email'] if user_details else '' }}" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted fw-bold">Account Role</label>
+                            <input type="text" class="form-control bg-light" value="{{ session['role'].upper() }}" readonly>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label small text-muted fw-bold">Phone Number</label>
+                            <input type="text" class="form-control" name="phone" value="{{ user_details['phone'] if user_details else '' }}" placeholder="+91 ...">
+                        </div>
+                    </div>
+
+                    <hr class="my-4 opacity-10">
+
+                    <div class="d-flex justify-content-end gap-2">
+                         <button type="reset" class="btn btn-light px-4">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">Save Updates</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

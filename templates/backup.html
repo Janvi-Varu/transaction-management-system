@@ -1,0 +1,52 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+
+<div class="container mt-4">
+  <h3 class="text-primary">🔐 Database Backup</h3>
+
+  <div class="alert alert-warning">
+    <strong>Important:</strong>
+    <ul>
+      <li>Download BOTH backup and key files</li>
+      <li>If key is lost, backup cannot be restored</li>
+      <li>Keep key in a secure place</li>
+    </ul>
+  </div>
+
+  <a href="{{ url_for('download_backup') }}" class="btn btn-success">⬇ Download Backup (.enc)</a>
+
+  <a href="{{ url_for('download_key') }}" class="btn btn-danger ms-2">🔑 Download Key (.key)</a>
+
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Back</a>
+
+  <hr class="my-4">
+
+  <h4 class="text-danger">♻ Restore Database</h4>
+
+  <div class="alert alert-danger">
+    <strong>Warning:</strong>
+    <ul>
+      <li>This will overwrite the current database</li>
+      <li>This action cannot be undone</li>
+      <li>Use only trusted backup files</li>
+      <li>Please Restart Flask server after Restore Database</li>
+    </ul>
+  </div>
+
+  <form method="post" action="{{ url_for('restore_backup') }}" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label class="form-label">Encrypted Backup File (.enc)</label>
+      <input type="file" name="backup_file" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Encryption Key File (.key)</label>
+      <input type="file" name="key_file" class="form-control" required>
+    </div>
+
+    <button class="btn btn-danger">♻ Restore Database</button>
+  </form>
+
+</div>
+
+{% endblock %}

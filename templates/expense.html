@@ -1,0 +1,155 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+
+<div class="container mt-4">
+<a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary mb-3">⬅ Back to Dashboard</a>
+  
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="alert alert-success">
+        <strong>Total Cash Balance:</strong> ₹{{ total_cash }}
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="alert alert-info">
+        <strong>Today's Transactions:</strong> ₹{{ today_total }}
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="alert alert-warning">
+        <strong>Opening Balance:</strong> ₹{{ opening_balance }}
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="alert alert-warning">
+        <strong>Closing Balance:</strong> ₹{{ closing_balance }}
+      </div>
+    </div>
+  </div>
+
+  <form method="get" action="{{ url_for('transactions_all') }}">
+    <div class="row g-2 mb-3">
+      <div class="col-md-3">
+        <input name="q" class="form-control" value="{{ q }}" placeholder="Search purpose / category">
+      </div>
+      <div class="col-md-3">
+        <input type="date" name="start" value="{{ start }}" class="form-control">
+      </div>
+    </div>
+
+    <div class="row g-2 mb-3">
+      <div class="col-md-3">
+        <select name="type" class="form-control">
+          <option value="">All Types</option>
+          <option value="">All Types</option>
+          <option value="Credit" {% if ttype=='Credit' %}selected{% endif %}>Credit</option>
+          <option value="Debit" {% if ttype=='Debit' %}selected{% endif %}>Debit</option>
+          <option value="Cash" {% if ttype=='Cash' %}selected{% endif %}>Cash</option>
+          <option value="Deposit" {% if ttype=='Deposit' %}selected{% endif %}>Deposit</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="number" name="amount" value="{{ amount }}" class="form-control" placeholder="Amount">
+      </div>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100">Filter</button>
+    </div>
+  </form>
+  <br>
+
+  <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">➕ Add New Expense / Income</button>
+  <form action="{{ url_for('add_expense') }}" method="POST" enctype="multipart/form-data">
+    <div class="modal fade" id="addModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5>Add Expense / Income</h5>
+        </div>
+        <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6 mb-2">
+                <label>Expense ID</label>
+                <input type="text" class="form-control" value="AUTO" readonly>
+              </div>
+
+              <div class="col-md-6 mb-2">
+                <label>Module</label>
+                <select name="module" class="form-control" required>
+                  <option value="Expense">Expense</option>
+                  <option value="Income">Income</option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-2">
+                <label>Expense Title</label>
+                <input type="text" name="title" class="form-control" required>
+              </div>
+
+              <div class="col-md-6 mb-2">
+                <label>Transaction Type</label>
+                <select name="transaction_type" class="form-control" required>
+                  <option value="Credit">Credit</option>
+                  <option value="Debit">Debit</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Deposit">Deposit</option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-2">
+                <label>Date</label>
+                <input type="date" name="date" class="form-control" value="{{ today() if today else ''}}" required>
+              </div>
+
+              <div class="col-md-6 mb-2">
+                <label>Time</label>
+                <input type="time" name="time" class="form-control" required>
+              </div>
+
+              <div class="col-md-6 mb-2">
+                <label>Category</label>
+                <select name="category" class="form-control" required>
+                  {% for c in expense_categories %}
+                    <option value="{{ c.category }}">{{ c.category }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-2">
+                <label>Amount</label>
+                <input type="number" step="1" name="amount" class="form-control" required>
+              </div>
+
+              <div class="col-md-12 mb-2">
+                <label>Upload Image (Optional)</label>
+                <input type="file" name="image" class="form-control">
+              </div>
+
+              <div class="col-md-12 mb-2">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="2" value="AUTO"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-success">Save</button>
+            <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <hr>
+  <div class="d-flex gap-3 mb-4">
+    <a href="{{ url_for('transactions_today') }}" class="btn btn-outline-success">📅 Show Today’s Transactions</a>
+    <a href="{{ url_for('transactions_all') }}" class="btn btn-outline-primary">📊 Show All Transactions</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+
+<div class="container mt-4">
+  <h3>🔍 Transactions</h3>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+      <input type="text" name="q" value="{{ q }}" class="form-control"
+             placeholder="Search PID / Name / TXN">
+    </div>
+
+    <div class="col-md-3">
+      <input type="date" name="start_date" value="{{ start_date }}" class="form-control">
+    </div>
+    
+    <div class="col-md-3 d-grid">
+      <button class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  <a href="{{ url_for('export_transactions') }}" class="btn btn-success mb-2">⬇ Download Excel</a>
+
+  <table class="table table-bordered table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>PID</th>
+        <th>Name</th>
+        <th>Txn</th>
+        <th>Amount</th>
+        <th>Interest</th>
+        <th>Brokerage</th>
+        <th>Duration</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+      <tr>
+        <td>{{ t.pid }}</td>
+        <td>{{ t.name }}</td>
+        <td>{{ t.trans_number }}</td>
+        <td>{{ t.amount }}</td>
+        <td>{{ t.interest }}</td>
+        <td>{{ t.brokerage }}</td>
+        <td>{{ t.duration }}</td>
+        <td>{{ t.calculation }}</td>
+        <td>{{ t.status }}</td>
+        <td>
+          <a href="{{ url_for('view_transaction', id=t.id) }}" class="btn btn-sm btn-primary">View</a>
+          {% if t.status != 'Closed' %}
+          <a href="{{ url_for('renew_transaction', id=t.id) }}" class="btn btn-sm btn-success" onclick="return confirm('Renew this Transaction?')">Renew</a>
+          <a href="{{ url_for('close_transaction', id=t.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to CLOSE this transacyion? This action cannot be undone.');">Close</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">⬅ Back</a>
+</div>
+{% endblock %}

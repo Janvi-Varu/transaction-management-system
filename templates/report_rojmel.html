@@ -1,0 +1,54 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+
+<h4 class="text-center mb-3">📒 Rojmel Report</h4>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover table-light">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Module</th>
+        <th>Type</th>
+        <th>Purpose</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.ref_id }}</td>
+        <td>{{ r.entry_date }}</td>
+        <td>{{ r.entry_time }}</td>
+        <td>{{ r.module }}</td>
+        <td>
+          {% if r.transaction_type == 'Debit' %}
+            <span class="text-danger">{{ r.transaction_type }}</span>
+          {% else %}
+            <span class="text-success">{{ r.transaction_type }}</span>
+          {% endif %}
+        </td>
+        <td>{{ r.purpose }}</td>
+        <td>{{ r.category }}</td>
+        <td>₹ {{ r.amount }}</td>
+        <td>₹ {{ r.balance }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" class="text-center text-muted">No records found</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="d-flex justify-content-between mt-3">
+  <a href="{{ url_for('rojmel_pdf') }}" class="btn btn-danger">📄 Download PDF</a>
+</div>
+
+{% endblock %}

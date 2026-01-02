@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block body %}
+<h3 class="text-center text-primary">Fake Dashboard</h3>
+<p class="text-muted">This is fake data shown because the user's fake_mode is enabled.</p>
+<ul>
+  <li>Account balance: ₹ 999,999</li>
+  <li>Recent activity: Transfer to AC ****1234 — ₹ 5000</li>
+  <li>Notifications: 0</li>
+</ul>
+<a href="{{ url_for('logout') }}" class="btn btn-outline-primary">Logout</a>
+{% endblock %}

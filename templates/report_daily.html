@@ -1,0 +1,42 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+
+<h4 class="auth-title">Daily Transaction Report</h4>
+
+<div class="table-responsive">
+  <table class="table table-sm table-bordered table-hover text-white">
+    <thead class="table-dark">
+      <tr>
+        <th>Date</th>
+        <th>Purpose</th>
+        <th>Type</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.entry_date }}</td>
+        <td>{{ r.purpose }}</td>
+        <td>
+          {% if r.transaction_type == 'Credit' %}
+            <span class="badge bg-success">Credit</span>
+          {% else %}
+            <span class="badge bg-danger">Debit</span>
+          {% endif %}
+        </td>
+        <td>₹{{ r.amount }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+    <div class="mt-2">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back</a>
+  </div>
+</div>
+
+{% if not rows %}
+<div class="alert alert-info text-center mt-3">No transactions found for today.</div>
+{% endif %}
+
+{% endblock %}

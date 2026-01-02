@@ -1,0 +1,37 @@
+{% extends "layout_dashboard.html" %}
+{% block body %}
+
+<div class="container mt-4">
+  <a href="{{ url_for('expense_dashboard') }}" class="btn btn-outline-primary mb-3">⬅ Back</a>
+
+  <h4>📊 All Transactions</h4>
+
+  <table class="table table-striped mt-3">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ r.entry_date }}</td>
+        <td>{{ r.transaction_type }}</td>
+        <td>{{ r.description }}</td>
+        <td>{{ r.category }}</td>
+        <td>₹{{ r.amount }}</td>
+        <td>₹{{ r.balance }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
